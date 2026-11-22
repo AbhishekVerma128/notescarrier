@@ -5,9 +5,7 @@
  * @package NotesCarrier
  */
 get_header();
-$notification_post = notescarrier_latest_notification_post();
-$notification_category = get_category_by_slug( 'latest-notification' );
-$excluded_categories = $notification_category ? array( (int) $notification_category->term_id ) : array();
+$excluded_notification_ids = notescarrier_latest_notification_post_ids();
 $latest_page = max( 1, absint( get_query_var( 'paged' ) ), absint( get_query_var( 'page' ) ) );
 ?>
 
@@ -53,7 +51,7 @@ $latest_page = max( 1, absint( get_query_var( 'paged' ) ), absint( get_query_var
 						'posts_per_page'      => 15,
 						'paged'               => $latest_page,
 						'post_status'         => 'publish',
-						'category__not_in'    => $excluded_categories,
+						'post__not_in'        => $excluded_notification_ids,
 						'ignore_sticky_posts' => true,
 					)
 				);

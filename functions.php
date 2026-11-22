@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 
 
-define( 'NOTESCARRIER_VERSION', '1.3.1' );
+define( 'NOTESCARRIER_VERSION', '1.3.6' );
 
 
 
@@ -575,8 +575,48 @@ function notescarrier_latest_notification_post() {
     $posts = notescarrier_latest_notification_posts();
 
     return ! empty( $posts ) ? $posts[0] : null;
-
 }
+
+/**
+ * Return the IDs of the posts shown in the Latest Notification carousel.
+ *
+ * @return int[]
+ */
+function notescarrier_latest_notification_post_ids() {
+    $posts = notescarrier_latest_notification_posts();
+
+    if ( empty( $posts ) ) {
+        return array();
+    }
+
+    return array_values(
+        array_map(
+            'absint',
+            wp_list_pluck( $posts, 'ID' )
+        )
+    );
+}
+
+/**
+ * Keep the five carousel notifications out of the posts archive.
+ *
+ * @param WP_Query $query Current query.
+ */
+function notescarrier_exclude_latest_notifications_from_archive( $query ) {
+    if (
+        is_admin() ||
+        ! $query->is_main_query() ||
+        ! $query->is_home()
+    ) {
+        return;
+    }
+
+    $excluded_ids = notescarrier_latest_notification_post_ids();
+    if ( $excluded_ids ) {
+        $query->set( 'post__not_in', $excluded_ids );
+    }
+}
+add_action( 'pre_get_posts', 'notescarrier_exclude_latest_notifications_from_archive' );
 
 
 

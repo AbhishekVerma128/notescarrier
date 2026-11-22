@@ -29,6 +29,13 @@ get_header();
 			<?php endif; ?>
 		</div>
 		<?php get_sidebar(); ?>
+		<ins class="adsbygoogle"
+     style="display:inline-block;width:468px;height:60px"
+     data-ad-client="ca-pub-4172398708042636"
+     data-ad-slot="7830279900"></ins>
+<script>
+     (adsbygoogle = window.adsbygoogle || []).push({});
+</script>
 	</div>
 </main>
 <?php get_footer(); ?>

@@ -322,7 +322,8 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .topline__inner > p { max-width: 72%; }
   .topline__inner > a { white-space: nowrap; }
   .site-header { z-index: 50; }
-  .site-header__inner { min-height: 72px; gap: 12px; }
+  .site-header__inner { min-height: 72px; flex-wrap: wrap; gap: 8px 12px; padding-block: 10px; }
+  .brand { flex: 1 1 auto; }
   .brand__mark { width: 38px; height: 38px; }
   .brand__tagline { max-width: 165px; }
   .menu-toggle {
@@ -342,7 +343,23 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .primary-menu a, .primary-navigation .page_item > a, .primary-navigation .menu-item > a { display: flex; width: 100%; padding: 12px 2px; border-bottom: 1px solid #f1f5f9; }
   .primary-menu .sub-menu { position: static; display: grid; padding: 0 0 0 16px; border: 0; box-shadow: none; }
   .primary-menu li:hover > .sub-menu { display: grid; }
-  .header-search { display: none; }
+  .header-search {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    width: 100%;
+    flex: 1 0 100%;
+    order: 3;
+  }
+  .header-search .search-form { display: flex !important; width: 100%; }
+  .header-search .search-field {
+    display: block;
+    width: 100%;
+    height: 42px;
+    border: 2px solid #64748b !important;
+    background: #ffffff;
+    font-size: 13px;
+  }
   .home-intro__inner { min-height: 288px; align-items: flex-start; flex-direction: column; justify-content: center; gap: 20px; padding-block: 38px; }
   .home-intro h1 { max-width: 520px; font-size: clamp(35px, 9vw, 48px); }
   .home-intro__copy { max-width: 390px; margin-top: 12px; font-size: 13px; }
@@ -606,6 +623,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 }
 .popular-item__image { background: #f8fafc; }
 .article-image img { max-height: 520px; }
+.article .article-image--original > img { display: block; width: 100%; height: auto; max-height: none; object-fit: initial; }
 
 /* Related reading */
 .related-books { margin-top: 24px; padding: 22px; border: 1px solid rgba(24,53,48,.06); border-radius: var(--radius-lg); background: #fff; box-shadow: 0 7px 22px rgba(26,49,39,.04); }
