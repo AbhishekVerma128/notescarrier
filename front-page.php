@@ -29,6 +29,23 @@ $latest_page = max( 1, absint( get_query_var( 'paged' ) ), absint( get_query_var
 		</div>
 	</section>
 
+	<section class="test-series-banner" aria-labelledby="test-series-heading">
+		<div class="container test-series-banner__inner">
+			<div class="test-series-banner__content">
+				<p class="test-series-banner__eyebrow"><?php esc_html_e( 'Focused SSC GK practice · PARMAR SSC 4.0', 'notescarrier' ); ?></p>
+				<h2 id="test-series-heading"><?php esc_html_e( 'PARMAR SSC 4.0 Test Series', 'notescarrier' ); ?></h2>
+				<p><?php esc_html_e( 'Sharpen your SSC GK preparation with focused practice and make every test count.', 'notescarrier' ); ?></p>
+			</div>
+			<div class="test-series-banner__mark" aria-hidden="true">
+				<span>SSC</span>
+				<strong>4.0</strong>
+			</div>
+			<a class="test-series-banner__cta" href="https://notescarrier.in/PARMAR-GK-4-0/">
+				<?php esc_html_e( 'Start Practising', 'notescarrier' ); ?><span aria-hidden="true">↗</span>
+			</a>
+		</div>
+	</section>
+
 	<?php get_template_part( 'template-parts/promo', 'batches-home' ); ?>
 
 	<div class="container home-layout">
@@ -61,9 +78,6 @@ $latest_page = max( 1, absint( get_query_var( 'paged' ) ), absint( get_query_var
 						$latest_query->the_post();
 						$nc_card_count++;
 						get_template_part( 'template-parts/content', 'card' );
-						if ( ( 3 === $nc_card_count || 8 === $nc_card_count ) && function_exists( 'notescarrier_get_ad_unit' ) ) :
-							echo notescarrier_get_ad_unit( 'feed' );
-						endif;
 					endwhile;
 					wp_reset_postdata();
 					if ( $latest_query->max_num_pages > 1 ) :

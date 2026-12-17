@@ -17,8 +17,10 @@ get_header();
 			<?php if ( have_posts() ) : ?>
 				<div class="post-list">
 					<?php
+					$post_count = 0;
 					while ( have_posts() ) :
 						the_post();
+						$post_count++;
 						get_template_part( 'template-parts/content', 'card' );
 					endwhile;
 					?>
@@ -29,13 +31,6 @@ get_header();
 			<?php endif; ?>
 		</div>
 		<?php get_sidebar(); ?>
-		<ins class="adsbygoogle"
-     style="display:inline-block;width:468px;height:60px"
-     data-ad-client="ca-pub-4172398708042636"
-     data-ad-slot="7830279900"></ins>
-<script>
-     (adsbygoogle = window.adsbygoogle || []).push({});
-</script>
 	</div>
 </main>
 <?php get_footer(); ?>

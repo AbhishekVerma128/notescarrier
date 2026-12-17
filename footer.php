@@ -47,17 +47,51 @@
 			</div>
 			<div class="footer-links footer-links--pages">
 				<span class="footer-heading"><?php esc_html_e( 'Quick links', 'notescarrier' ); ?></span>
-				<?php
-				wp_nav_menu(
-					array(
-						'theme_location' => 'footer',
-						'menu_class'     => 'footer-menu',
-						'container'      => false,
-						'fallback_cb'    => 'notescarrier_page_menu_fallback',
-						'depth'          => 1,
-					)
-				);
-				?>
+				
+<ul class="footer-menu">
+	<?php
+	$important_page_slugs = array(
+		'about'                => array( 'about', 'about-us' ),
+		'contact'              => array( 'contact', 'contact-us' ),
+		'privacy-policy'       => array( 'privacy-policy', 'privacy' ),
+		'disclaimer'           => array( 'disclaimer' ),
+		'terms-and-conditions' => array( 'terms-and-conditions', 'terms', 'terms-of-use' ),
+	);
+
+	$published_pages = get_pages( array(
+		'post_status' => 'publish',
+	) );
+
+	foreach ( $important_page_slugs as $slugs ) {
+		foreach ( $slugs as $slug ) {
+			foreach ( $published_pages as $page ) {
+				if ( $page->post_name === $slug ) {
+					?>
+					<li>
+						<a href="<?php echo esc_url( get_permalink( $page ) ); ?>">
+							<?php echo esc_html( get_the_title( $page ) ); ?>
+						</a>
+					</li>
+					<?php
+					break 2;
+				}
+			}
+		}
+	}
+	?>
+
+	<li>
+		<a href="https://notescarrier.in/wp-sitemap-posts-post-1.xml">
+			Sitemap
+		</a>
+	</li>
+	<li>
+		<a href="https://notescarrier.in/PARMAR-GK-4-0/">
+			<?php esc_html_e( 'PARMAR SSC 4.0 Test Series', 'notescarrier' ); ?>
+		</a>
+	</li>
+</ul>
+
 			</div>
 			<a class="back-to-top" href="#top" aria-label="<?php esc_attr_e( 'Back to top', 'notescarrier' ); ?>">
 				<span aria-hidden="true">↑</span><?php esc_html_e( 'Top', 'notescarrier' ); ?>

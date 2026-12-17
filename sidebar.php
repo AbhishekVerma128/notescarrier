@@ -41,10 +41,6 @@
 		<?php endif; ?>
 	</section>
 
-	<?php if ( function_exists( 'notescarrier_get_ad_unit' ) ) : ?>
-		<?php echo notescarrier_get_ad_unit( 'sidebar' ); ?>
-	<?php endif; ?>
-
 		<section class="sidebar-panel sidebar-panel--lms-batches">
 		<div class="sidebar-heading">
 			<p class="eyebrow nc-pulse-eyebrow">
@@ -89,7 +85,7 @@
 			<p class="eyebrow"><?php esc_html_e( 'Find your focus', 'notescarrier' ); ?></p>
 			<h2><?php esc_html_e( 'Browse topics', 'notescarrier' ); ?></h2>
 		</div>
-		<ul class="topic-list">
+		<ul class="topic-list" id="topic-list">
 			<?php
 			$topics = get_categories(
 				array(
@@ -99,9 +95,12 @@
 				)
 			);
 			if ( $topics ) :
+				$topic_index = 0;
 				foreach ( $topics as $topic ) :
+					$is_extra_topic = $topic_index >= 10;
+					$topic_index++;
 					?>
-					<li>
+					<li<?php echo $is_extra_topic ? ' data-topic-extra hidden' : ''; ?>>
 						<a href="<?php echo esc_url( get_category_link( $topic->term_id ) ); ?>">
 							<span><?php echo esc_html( $topic->name ); ?></span>
 							<span class="topic-count"><?php echo esc_html( number_format_i18n( $topic->count ) ); ?></span>
@@ -114,6 +113,12 @@
 				<li class="topic-empty"><?php esc_html_e( 'Add categories to your posts to show topics here.', 'notescarrier' ); ?></li>
 			<?php endif; ?>
 		</ul>
+		<?php if ( count( $topics ) > 10 ) : ?>
+			<button class="topic-toggle" type="button" data-topic-toggle aria-controls="topic-list" aria-expanded="false" data-show-more="<?php esc_attr_e( 'Show more', 'notescarrier' ); ?>" data-show-less="<?php esc_attr_e( 'Show less', 'notescarrier' ); ?>">
+				<span class="topic-toggle__label" data-topic-toggle-label><?php esc_html_e( 'Show more', 'notescarrier' ); ?></span>
+				<span class="topic-toggle__arrow" aria-hidden="true">↓</span>
+			</button>
+		<?php endif; ?>
 	</section>
 
 	<div class="sidebar-note">

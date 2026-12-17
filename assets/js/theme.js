@@ -30,6 +30,24 @@
     });
   }
 
+  var topicToggle = document.querySelector("[data-topic-toggle]");
+  if (topicToggle) {
+    var topicList = document.getElementById(topicToggle.getAttribute("aria-controls"));
+    if (topicList) {
+      topicToggle.addEventListener("click", function () {
+        var isExpanded = topicToggle.getAttribute("aria-expanded") === "true";
+        topicList.querySelectorAll("[data-topic-extra]").forEach(function (topic) {
+          topic.hidden = isExpanded;
+        });
+        topicToggle.setAttribute("aria-expanded", String(!isExpanded));
+        var label = topicToggle.querySelector("[data-topic-toggle-label]");
+        var indicator = topicToggle.querySelector(".topic-toggle__arrow");
+        if (label) label.textContent = isExpanded ? topicToggle.dataset.showMore : topicToggle.dataset.showLess;
+        if (indicator) indicator.textContent = isExpanded ? "↓" : "↑";
+      });
+    }
+  }
+
   var notificationCarousel = document.querySelector("[data-notification-carousel]");
   if (notificationCarousel) {
     var notificationTrack = notificationCarousel.querySelector("[data-notification-track]");
@@ -188,8 +206,14 @@
   var previousFocus = null;
 
   function saveDismissedState() {
+    var dismissedAt = String(Date.now());
     try {
-      window.localStorage.setItem(popupKey, String(Date.now()));
+      window.localStorage.setItem(popupKey, dismissedAt);
+    } catch (error) {
+      // Session storage below still prevents repeated popups for this visit.
+    }
+    try {
+      window.sessionStorage.setItem(popupKey, dismissedAt);
     } catch (error) {
       // The popup still works when browser storage is unavailable.
     }
@@ -205,6 +229,7 @@
   }
 
   function showPopup() {
+    saveDismissedState();
     popup.hidden = false;
     document.body.classList.add("community-popup-open");
     previousFocus = document.activeElement;
@@ -214,13 +239,18 @@
     });
   }
 
-  var wasDismissedRecently = false;
+  var dismissedAt = 0;
   try {
-    var dismissedAt = Number(window.localStorage.getItem(popupKey) || 0);
-    wasDismissedRecently = dismissedAt > 0 && Date.now() - dismissedAt < popupCooldown;
+    dismissedAt = Number(window.localStorage.getItem(popupKey) || 0);
   } catch (error) {
-    wasDismissedRecently = false;
+    dismissedAt = 0;
   }
+  try {
+    dismissedAt = Math.max(dismissedAt, Number(window.sessionStorage.getItem(popupKey) || 0));
+  } catch (error) {
+    // The popup still works when browser storage is unavailable.
+  }
+  var wasDismissedRecently = dismissedAt > 0 && Date.now() - dismissedAt < popupCooldown;
 
   if (!wasDismissedRecently) {
     var delaySeconds = Math.min(60, Math.max(0, Number(popup.dataset.delay) || 0));

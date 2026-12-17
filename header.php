@@ -5,12 +5,21 @@
  * @package NotesCarrier
  */
 ?><!doctype html>
-<html <?php language_attributes(); ?>>
+<html lang="hi">
 <head>
 	<meta charset="<?php bloginfo( 'charset' ); ?>">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<meta name="google-adsense-account" content="ca-pub-4172398708042636">
-	<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4172398708042636" crossorigin="anonymous"></script>
+	<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3660539121398110"
+     crossorigin="anonymous"></script>
+	 <script async src="https://www.googletagmanager.com/gtag/js?id=GT-P3HVX3TS"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'GT-P3HVX3TS');
+    gtag('config', 'G-MW52KY707N');
+  </script>
 	<?php wp_head(); ?>
 </head>
 <body <?php body_class(); ?>>
@@ -60,6 +69,9 @@
 					)
 				);
 				?>
+				<a class="header-test-series" href="https://notescarrier.in/PARMAR-GK-4-0/">
+					<?php esc_html_e( 'PARMAR SSC 4.0', 'notescarrier' ); ?><span aria-hidden="true">↗</span>
+				</a>
 			</nav>
 
 			<div class="header-search">
@@ -68,8 +80,3 @@
 		</div>
 	</header>
 	<?php get_template_part( 'template-parts/latest', 'notification' ); ?>
-	<?php if ( function_exists( 'notescarrier_get_ad_unit' ) ) : ?>
-		<div class="container nc-header-ad-container">
-			<?php echo notescarrier_get_ad_unit( 'header' ); ?>
-		</div>
-	<?php endif; ?>

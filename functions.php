@@ -885,12 +885,113 @@ function notescarrier_filter_homepage_seo_title( $title ) {
     return notescarrier_is_homepage_view() ? notescarrier_homepage_seo_title() : $title;
 
 }
-
 add_filter( 'pre_get_document_title', 'notescarrier_filter_homepage_seo_title', 20 );
 
 add_filter( 'rank_math/frontend/title', 'notescarrier_filter_homepage_seo_title', 20 );
 
 add_filter( 'wpseo_title', 'notescarrier_filter_homepage_seo_title', 20 );
+
+
+
+/**
+
+ * Remove the theme/brand suffix from SEO and social titles.
+
+ *
+
+ * @param string $title Existing title.
+
+ * @return string
+
+ */
+
+function notescarrier_clean_seo_title( $title ) {
+
+    $title = notescarrier_decode_seo_entities( (string) $title );
+
+    $title = preg_replace( '/\s*(?:&#8211;|&ndash;|\||–|—|-)\s*NotesCarrier\s*$/iu', '', $title );
+
+    return trim( wp_strip_all_tags( $title ) );
+
+}
+
+
+
+function notescarrier_decode_seo_entities( $text ) {
+
+    $text = (string) $text;
+
+    for ( $i = 0; $i < 3; $i++ ) {
+
+        $decoded = html_entity_decode( $text, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+
+        if ( $decoded === $text ) {
+
+            break;
+
+        }
+
+        $text = $decoded;
+
+    }
+
+    return $text;
+
+}
+
+
+
+/**
+
+ * Decode entities in plain-text SEO descriptions before output escaping.
+
+ *
+
+ * @param string $description Existing description.
+
+ * @return string
+
+ */
+
+function notescarrier_clean_seo_description( $description ) {
+
+    return trim( notescarrier_decode_seo_entities( wp_strip_all_tags( (string) $description ) ) );
+
+}
+
+
+
+function notescarrier_filter_document_title( $title ) {
+
+    return notescarrier_is_homepage_view() ? notescarrier_homepage_seo_title() : notescarrier_clean_seo_title( $title );
+
+}
+
+add_filter( 'pre_get_document_title', 'notescarrier_filter_document_title', 21 );
+
+add_filter( 'rank_math/frontend/title', 'notescarrier_clean_seo_title', 21 );
+
+add_filter( 'wpseo_title', 'notescarrier_clean_seo_title', 21 );
+
+add_filter( 'rank_math/frontend/description', 'notescarrier_clean_seo_description', 21 );
+
+add_filter( 'wpseo_metadesc', 'notescarrier_clean_seo_description', 21 );
+
+add_filter( 'rank_math/frontend/og_title', 'notescarrier_clean_seo_title', 20 );
+
+add_filter( 'wpseo_opengraph_title', 'notescarrier_clean_seo_title', 20 );
+
+add_filter( 'rank_math/frontend/og_description', 'notescarrier_clean_seo_description', 20 );
+
+add_filter( 'wpseo_opengraph_desc', 'notescarrier_clean_seo_description', 20 );
+
+add_filter( 'rank_math/frontend/twitter_title', 'notescarrier_clean_seo_title', 20 );
+
+add_filter( 'wpseo_twitter_title', 'notescarrier_clean_seo_title', 20 );
+
+add_filter( 'rank_math/frontend/twitter_description', 'notescarrier_clean_seo_description', 20 );
+
+add_filter( 'wpseo_twitter_description', 'notescarrier_clean_seo_description', 20 );
 
 
 
@@ -1110,7 +1211,7 @@ function notescarrier_print_seo_metadata() {
 
     $title       = notescarrier_is_homepage_view() ? notescarrier_homepage_seo_title() : wp_get_document_title();
 
-    $description = notescarrier_meta_description();
+    $description = notescarrier_clean_seo_description( notescarrier_meta_description() );
 
     $post        = is_singular() ? get_queried_object() : null;
 
@@ -1535,87 +1636,6 @@ function notescarrier_remove_users_sitemap( $provider, $name ) {
 
 add_filter( 'wp_sitemaps_add_provider', 'notescarrier_remove_users_sitemap', 10, 2 );
 
-/**
- * Return Google AdSense responsive ad units for NotesCarrier.
- *
- * @param string $slot Type of ad slot: header, article_top, article_mid1, article_mid2, article_bottom, feed, sidebar.
- * @return string HTML markup for the ad unit.
- */
-function notescarrier_get_ad_unit( $slot = "article_mid1" ) {
-	$client = "ca-pub-4172398708042636";
-
-	switch ( $slot ) {
-		case "header":
-			return "<div class=\"nc-ad-wrapper nc-ad-wrapper--header nc-ad-header-banner\"><span class=\"nc-ad-label\">" . esc_html__( "Advertisement", "notescarrier" ) . "</span><!-- header_468x60_as --><ins class=\"adsbygoogle nc-ad-slot\" style=\"display:inline-block;width:468px;height:60px\" data-ad-client=\"" . esc_attr( $client ) . "\" data-ad-slot=\"2240870246\"></ins><script>(adsbygoogle = window.adsbygoogle || []).push({});</script></div>";
-
-		case "article_top":
-			return "<div class=\"nc-ad-wrapper nc-ad-wrapper--article-top nc-ad-in-article nc-ad-top\"><span class=\"nc-ad-label\">" . esc_html__( "Advertisement", "notescarrier" ) . "</span><ins class=\"adsbygoogle nc-ad-slot\" style=\"display:block\" data-ad-client=\"" . esc_attr( $client ) . "\" data-ad-slot=\"6450798201\" data-ad-format=\"auto\" data-full-width-responsive=\"true\"></ins><script>(adsbygoogle = window.adsbygoogle || []).push({});</script></div>";
-
-		case "article_mid1":
-			return "<div class=\"nc-ad-wrapper nc-ad-wrapper--article-mid nc-ad-in-article nc-ad-mid1\"><span class=\"nc-ad-label\">" . esc_html__( "Advertisement", "notescarrier" ) . "</span><ins class=\"adsbygoogle nc-ad-slot\" style=\"display:block\" data-ad-client=\"" . esc_attr( $client ) . "\" data-ad-slot=\"6450798201\" data-ad-format=\"auto\" data-full-width-responsive=\"true\"></ins><script>(adsbygoogle = window.adsbygoogle || []).push({});</script></div>";
-
-		case "article_mid2":
-			return "<div class=\"nc-ad-wrapper nc-ad-wrapper--article-mid nc-ad-in-article nc-ad-mid2\"><span class=\"nc-ad-label\">" . esc_html__( "Advertisement", "notescarrier" ) . "</span><ins class=\"adsbygoogle nc-ad-slot\" style=\"display:block\" data-ad-client=\"" . esc_attr( $client ) . "\" data-ad-slot=\"1109212273\" data-ad-format=\"auto\" data-full-width-responsive=\"true\"></ins><script>(adsbygoogle = window.adsbygoogle || []).push({});</script></div>";
-
-		case "article_bottom":
-			return "<div class=\"nc-ad-wrapper nc-ad-wrapper--article-bottom nc-ad-multiplex nc-ad-bottom\"><span class=\"nc-ad-label\">" . esc_html__( "Sponsored Resources", "notescarrier" ) . "</span><ins class=\"adsbygoogle nc-ad-slot\" style=\"display:block\" data-ad-format=\"autorelaxed\" data-ad-client=\"" . esc_attr( $client ) . "\" data-ad-slot=\"3760795920\"></ins><script>(adsbygoogle = window.adsbygoogle || []).push({});</script></div>";
-
-		case "feed":
-			return "<div class=\"nc-ad-wrapper nc-ad-wrapper--feed nc-ad-feed\"><span class=\"nc-ad-label\">" . esc_html__( "Advertisement", "notescarrier" ) . "</span><ins class=\"adsbygoogle nc-ad-slot\" style=\"display:block\" data-ad-client=\"" . esc_attr( $client ) . "\" data-ad-slot=\"6450798201\" data-ad-format=\"auto\" data-full-width-responsive=\"true\"></ins><script>(adsbygoogle = window.adsbygoogle || []).push({});</script></div>";
-
-		case "sidebar":
-			return "<div class=\"nc-ad-wrapper nc-ad-wrapper--sidebar nc-ad-sidebar\"><span class=\"nc-ad-label\">" . esc_html__( "Advertisement", "notescarrier" ) . "</span><ins class=\"adsbygoogle nc-ad-slot\" style=\"display:block\" data-ad-client=\"" . esc_attr( $client ) . "\" data-ad-slot=\"1109212273\" data-ad-format=\"auto\" data-full-width-responsive=\"true\"></ins><script>(adsbygoogle = window.adsbygoogle || []).push({});</script></div>";
-
-		default:
-			return "";
-	}
-}
-
-/**
- * Automatically insert in-article ads into single post content.
- *
- * @param string $content Post content.
- * @return string Modified content with responsive ads.
- */
-function notescarrier_insert_article_ads( $content ) {
-	if ( ! is_singular( "post" ) || ! in_the_loop() || ! is_main_query() ) {
-		return $content;
-	}
-
-	$paragraphs = explode( "</p>", $content );
-	$total_p    = count( $paragraphs ) - 1;
-
-	$ad_mid1   = notescarrier_get_ad_unit( "article_mid1" );
-	$ad_mid2   = notescarrier_get_ad_unit( "article_mid2" );
-	$ad_bottom = notescarrier_get_ad_unit( "article_bottom" );
-
-	if ( $total_p <= 1 ) {
-		return $content . $ad_bottom;
-	}
-
-	$pos1 = 2; // after 2nd paragraph
-	$pos2 = ( $total_p >= 6 ) ? (int) floor( $total_p * 0.65 ) : ( ( $total_p >= 4 ) ? 4 : 0 );
-
-	$new_content = "";
-	foreach ( $paragraphs as $index => $para ) {
-		$p_num        = $index + 1;
-		$new_content .= $para;
-		if ( $index < $total_p ) {
-			$new_content .= "</p>";
-		}
-
-		if ( $p_num === $pos1 ) {
-			$new_content .= $ad_mid1;
-		} elseif ( $pos2 > 0 && $p_num === $pos2 ) {
-			$new_content .= $ad_mid2;
-		}
-	}
-
-	$new_content .= $ad_bottom;
-
-	return $new_content;
-}
-add_filter( "the_content", "notescarrier_insert_article_ads", 20 );
 
 /**
  * Return promotional free batches for NotesCarrier LMS.
