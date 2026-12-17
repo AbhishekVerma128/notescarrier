@@ -1,27 +1,30 @@
 <?php
 /**
- * Mobile sticky bottom promo bar for free LMS batches.
+ * Mobile sticky bottom bar: NotesCarrier Android app download.
  *
  * @package NotesCarrier
  */
 
-$nc_lms_url = function_exists( "notescarrier_get_lms_url" ) ? notescarrier_get_lms_url() : "https://freebatches.lovable.app/";
+if ( ! function_exists( 'notescarrier_get_app_download_url' ) ) {
+	return;
+}
+$nc_apk_url = notescarrier_get_app_download_url();
 ?>
-<div id="nc-mobile-lms-bar" class="nc-mobile-bar" role="complementary" aria-label="<?php esc_attr_e( "Free LMS Batches Announcement", "notescarrier" ); ?>" style="display:none;">
+<div id="nc-mobile-lms-bar" class="nc-mobile-bar nc-mobile-bar--app" role="complementary" aria-label="<?php esc_attr_e( 'Download the NotesCarrier app', 'notescarrier' ); ?>" style="display:none;">
 	<div class="nc-mobile-bar__inner">
 		<div class="nc-mobile-bar__text">
-			<span class="nc-mobile-bar__spark" aria-hidden="true">🔥</span>
+			<span class="nc-mobile-bar__appicon" aria-hidden="true">NC</span>
 			<div class="nc-mobile-bar__info">
-				<strong><?php esc_html_e( "Free LMS Batches", "notescarrier" ); ?></strong>
-				<span><?php esc_html_e( "Science Nirman, SSC Pratham & more at ₹0", "notescarrier" ); ?></span>
+				<strong><?php esc_html_e( 'NotesCarrier App', 'notescarrier' ); ?></strong>
+				<span><?php esc_html_e( 'All courses FREE · Videos + PDFs', 'notescarrier' ); ?></span>
 			</div>
 		</div>
 		<div class="nc-mobile-bar__actions">
-			<a class="nc-mobile-bar__btn" href="<?php echo esc_url( $nc_lms_url ); ?>" target="_blank" rel="noopener">
-				<?php esc_html_e( "Enroll Free", "notescarrier" ); ?>
-				<span aria-hidden="true">↗</span>
+			<a class="nc-mobile-bar__btn" href="<?php echo esc_url( $nc_apk_url ); ?>" download>
+				<?php esc_html_e( 'Download', 'notescarrier' ); ?>
+				<span aria-hidden="true">↓</span>
 			</a>
-			<button type="button" class="nc-mobile-bar__close" id="nc-close-mobile-bar" aria-label="<?php esc_attr_e( "Close free batch announcement", "notescarrier" ); ?>">
+			<button type="button" class="nc-mobile-bar__close" id="nc-close-mobile-bar" aria-label="<?php esc_attr_e( 'Close app download bar', 'notescarrier' ); ?>">
 				<span aria-hidden="true">&times;</span>
 			</button>
 		</div>
@@ -30,18 +33,19 @@ $nc_lms_url = function_exists( "notescarrier_get_lms_url" ) ? notescarrier_get_l
 <script>
 (function() {
 	if (typeof window === "undefined" || typeof sessionStorage === "undefined") return;
-	if (!sessionStorage.getItem("nc_lms_bar_dismissed")) {
-		var bar = document.getElementById("nc-mobile-lms-bar");
-		if (bar && window.innerWidth <= 768) {
-			bar.style.display = "block";
-		}
-		var closeBtn = document.getElementById("nc-close-mobile-bar");
-		if (closeBtn && bar) {
-			closeBtn.addEventListener("click", function() {
-				bar.style.display = "none";
-				sessionStorage.setItem("nc_lms_bar_dismissed", "1");
-			});
-		}
+	if (sessionStorage.getItem("nc_app_bar_dismissed")) return;
+	var bar = document.getElementById("nc-mobile-lms-bar");
+	if (bar && window.innerWidth <= 768) {
+		bar.style.display = "block";
+		document.body.classList.add("has-nc-mobile-bar");
+	}
+	var closeBtn = document.getElementById("nc-close-mobile-bar");
+	if (closeBtn && bar) {
+		closeBtn.addEventListener("click", function() {
+			bar.style.display = "none";
+			document.body.classList.remove("has-nc-mobile-bar");
+			sessionStorage.setItem("nc_app_bar_dismissed", "1");
+		});
 	}
 })();
 </script>

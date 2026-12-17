@@ -292,3 +292,29 @@
     }
   });
 })();
+
+/* NotesCarrier free courses carousel arrows */
+(function () {
+  "use strict";
+  var carousels = document.querySelectorAll("[data-nc-carousel]");
+  Array.prototype.forEach.call(carousels, function (root) {
+    var track = root.querySelector("[data-nc-track]");
+    var prev = root.querySelector("[data-nc-prev]");
+    var next = root.querySelector("[data-nc-next]");
+    if (!track || !prev || !next) return;
+    function step() {
+      var card = track.querySelector(".nc-course-card");
+      return card ? card.getBoundingClientRect().width + 18 : track.clientWidth * 0.8;
+    }
+    function update() {
+      var max = track.scrollWidth - track.clientWidth - 4;
+      prev.disabled = track.scrollLeft <= 4;
+      next.disabled = track.scrollLeft >= max;
+    }
+    prev.addEventListener("click", function () { track.scrollBy({ left: -step(), behavior: "smooth" }); });
+    next.addEventListener("click", function () { track.scrollBy({ left: step(), behavior: "smooth" }); });
+    track.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    update();
+  });
+})();

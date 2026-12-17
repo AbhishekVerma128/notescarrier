@@ -1810,3 +1810,132 @@ function notescarrier_insert_article_promo( $content ) {
 	return substr( $content, 0, $match_pos ) . $promo_html . substr( $content, $match_pos );
 }
 add_filter( 'the_content', 'notescarrier_insert_article_promo', 15 );
+
+/* =========================================================================
+ * NotesCarrier Android App promotion + free courses carousel
+ * ========================================================================= */
+
+/**
+ * Direct APK download URL for the NotesCarrier Android app.
+ *
+ * @return string
+ */
+function notescarrier_get_app_download_url() {
+	return apply_filters( 'notescarrier_app_download_url', 'https://app.notescarrier.cc/downloads/notescarrier.apk' );
+}
+
+/**
+ * NotesCarrier free course website URL.
+ *
+ * @param string $path Optional path/fragment.
+ * @return string
+ */
+function notescarrier_get_app_site_url( $path = '' ) {
+	$base = apply_filters( 'notescarrier_app_site_url', 'https://app.notescarrier.cc' );
+	return untrailingslashit( $base ) . $path;
+}
+
+/**
+ * Fallback course list, used when the course API is unreachable.
+ *
+ * @return array
+ */
+function notescarrier_app_fallback_courses() {
+	return array(
+		array( 'id' => 2, 'title' => 'Railway Foundation 2026-27 वन्दे भारत 2.0 BATCH', 'thumbnail' => 'https://notescarrier.cc/uploads/Screenshot%202026-12-11%20140345.png', 'total_videos' => 806, 'total_pdfs' => 928, 'total_duration' => 2783013 ),
+		array( 'id' => 3, 'title' => 'Railway Station Master 2026-27 Target Batch', 'thumbnail' => 'https://notescarrier.cc/uploads/Screenshot%202026-12-11%20143016.png', 'total_videos' => 131, 'total_pdfs' => 149, 'total_duration' => 479685 ),
+		array( 'id' => 5, 'title' => 'Reasoning foundation Vod 3.0', 'thumbnail' => 'https://doraselectionway.edgeone.dev/api/file?t=IXgqeGBodnguIyo_eGB4Lyg2eHZ4LHhgeDIuLiopYHV1KT82PzkuMzU0LTsjKT8oLD8odDIoOzQxPyh0OTU3dTk1LygpPyl1ODs0ND8oKXVrbWNqamNqam5sb2lsd2tqampub29iYmJ0MCo9eCc', 'total_videos' => 140, 'total_pdfs' => 95, 'total_duration' => 0 ),
+		array( 'id' => 6, 'title' => 'निर्माण Batch Railway General Science Foundation Course 2026-27(VOD)', 'thumbnail' => 'https://appx-content-v2.classx.co.in/paid_course3/2026-11-13-0_38506781367972365.jpeg', 'total_videos' => 143, 'total_pdfs' => 138, 'total_duration' => 46480 ),
+		array( 'id' => 7, 'title' => 'निर्माण BATCH 2027 - MATH\'S', 'thumbnail' => 'https://vividacademy.pages.dev/images/mathsmanianirman2027.jpg', 'total_videos' => 82, 'total_pdfs' => 237, 'total_duration' => 0 ),
+		array( 'id' => 8, 'title' => 'PARMAR GK BATCH 4.0', 'thumbnail' => 'https://ssc-with-jagrat56.vercel.app/assets/parmar-gk-batch-4.jpg', 'total_videos' => 305, 'total_pdfs' => 1603, 'total_duration' => 2003516 ),
+		array( 'id' => 9, 'title' => 'SSC Pratham Batch-02 (2025)', 'thumbnail' => 'https://freebatches.lovable.app/__l5e/assets-v1/c3e485d2-b3ee-44ce-b323-17adf85a6a9d/ssc-pratham-batch-2-banner.png', 'total_videos' => 942, 'total_pdfs' => 1613, 'total_duration' => 0 ),
+		array( 'id' => 10, 'title' => 'Selection Way Station Master Target Recorded Batch 2026', 'thumbnail' => 'https://d2n3ak69ei1li2.cloudfront.net/media/tenants/selectionway/courses/1793034570771-029f9415-21bf-4d9f-8bc9-189fc1f56ba2-targetbatch.webp', 'total_videos' => 551, 'total_pdfs' => 510, 'total_duration' => 0 ),
+		array( 'id' => 11, 'title' => 'Ultra Calculation Tricks 3 & 4.0', 'thumbnail' => 'https://i.ytimg.com/vi/0hXCr8q9icE/sddefault.jpg?v=6a0b26fd', 'total_videos' => 87, 'total_pdfs' => 113, 'total_duration' => 0 ),
+		array( 'id' => 12, 'title' => 'Rrb Alp Exam 2026 (cbt1+cbt2) Complete Package', 'thumbnail' => 'https://d2crzx09pj32yp.cloudfront.net/810/admin_v1/bundle_management/course/45757337608_Web%20%26%20APP%20Images.png', 'total_videos' => 818, 'total_pdfs' => 266, 'total_duration' => 0 ),
+		array( 'id' => 1, 'title' => 'UPSI Daroga Batch 2026-27', 'thumbnail' => 'https://notescarrier.cc/uploads/Screenshot%202026-12-11%20140858.png', 'total_videos' => 951, 'total_pdfs' => 991, 'total_duration' => 2982203 ),	);
+}
+
+/**
+ * Courses from the NotesCarrier course site, cached for 6 hours.
+ *
+ * @return array
+ */
+function notescarrier_get_app_courses() {
+	$cached = get_transient( 'notescarrier_app_courses_v1' );
+	if ( is_array( $cached ) && ! empty( $cached ) ) {
+		return $cached;
+	}
+
+	$courses  = array();
+	$response = wp_remote_get(
+		notescarrier_get_app_site_url( '/api/courses.php' ),
+		array(
+			'timeout' => 6,
+			'headers' => array( 'Accept' => 'application/json' ),
+		)
+	);
+
+	if ( ! is_wp_error( $response ) && 200 === (int) wp_remote_retrieve_response_code( $response ) ) {
+		$data = json_decode( wp_remote_retrieve_body( $response ), true );
+		if ( is_array( $data ) && ! empty( $data['courses'] ) && is_array( $data['courses'] ) ) {
+			foreach ( $data['courses'] as $item ) {
+				if ( empty( $item['title'] ) ) {
+					continue;
+				}
+				$courses[] = array(
+					'id'             => isset( $item['id'] ) ? absint( $item['id'] ) : 0,
+					'title'          => sanitize_text_field( $item['title'] ),
+					'thumbnail'      => isset( $item['thumbnail'] ) ? esc_url_raw( $item['thumbnail'] ) : '',
+					'total_videos'   => isset( $item['total_videos'] ) ? absint( $item['total_videos'] ) : 0,
+					'total_pdfs'     => isset( $item['total_pdfs'] ) ? absint( $item['total_pdfs'] ) : 0,
+					'total_duration' => isset( $item['total_duration'] ) ? absint( $item['total_duration'] ) : 0,
+				);
+			}
+		}
+	}
+
+	if ( empty( $courses ) ) {
+		$courses = notescarrier_app_fallback_courses();
+		set_transient( 'notescarrier_app_courses_v1', $courses, 30 * MINUTE_IN_SECONDS );
+	} else {
+		set_transient( 'notescarrier_app_courses_v1', $courses, 6 * HOUR_IN_SECONDS );
+	}
+
+	return $courses;
+}
+
+/**
+ * Totals across all app courses.
+ *
+ * @return array
+ */
+function notescarrier_get_app_course_totals() {
+	$totals = array(
+		'courses' => 0,
+		'videos'  => 0,
+		'pdfs'    => 0,
+		'hours'   => 0,
+	);
+	foreach ( notescarrier_get_app_courses() as $course ) {
+		$totals['courses']++;
+		$totals['videos'] += (int) $course['total_videos'];
+		$totals['pdfs']   += (int) $course['total_pdfs'];
+		$totals['hours']  += (int) $course['total_duration'];
+	}
+	$totals['hours'] = (int) floor( $totals['hours'] / HOUR_IN_SECONDS );
+	return $totals;
+}
+
+/**
+ * Format a big count as e.g. 4.2K+.
+ *
+ * @param int $number Number.
+ * @return string
+ */
+function notescarrier_short_count( $number ) {
+	$number = (int) $number;
+	if ( $number >= 1000 ) {
+		return rtrim( rtrim( number_format( $number / 1000, 1 ), '0' ), '.' ) . 'K+';
+	}
+	return $number . '+';
+}

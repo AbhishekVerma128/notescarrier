@@ -29,6 +29,8 @@ $latest_page = max( 1, absint( get_query_var( 'paged' ) ), absint( get_query_var
 		</div>
 	</section>
 
+	<?php get_template_part( 'template-parts/promo', 'app-home' ); ?>
+
 	<section class="test-series-banner" aria-labelledby="test-series-heading">
 		<div class="container test-series-banner__inner">
 			<div class="test-series-banner__content">
